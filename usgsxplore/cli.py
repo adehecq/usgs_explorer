@@ -19,8 +19,8 @@ from tqdm.contrib.logging import logging_redirect_tqdm
 from usgsxplore import utils
 from usgsxplore.api import API
 from usgsxplore.core import download_browse_images, search_scenes
-from usgsxplore.errors import DownloadOptionsError
-from usgsxplore.scene_downloader import SceneDownloader
+from usgsxplore.errors import DownloadError, DownloadOptionsError
+from usgsxplore.scene_downloader import download_scenes
 
 
 # ----------------------------------------------------------------------------------------------------
@@ -242,8 +242,9 @@ def download(
     """
     _, entity_ids = utils.read_textfile(textfile)
     try:
-        with logging_redirect_tqdm(), API() as api, SceneDownloader(api) as dl:
-            dl.download(
+        with logging_redirect_tqdm(), API() as api:
+            download_scenes(
+                api,
                 dataset,
                 entity_ids,
                 output_dir=output_dir,
@@ -254,9 +255,11 @@ def download(
                 extract=not no_extract,
             )
     except DownloadOptionsError as e:
-        click.echo(
+        raise click.ClickException(
             f"{e!s}\nPlease specify the number of the product you want by using the option -p or --product-number."
-        )
+        ) from e
+    except DownloadError as e:
+        raise click.ClickException(str(e)) from e
 
 
 @click.command("download-browse")
