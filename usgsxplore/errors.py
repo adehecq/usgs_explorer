@@ -93,3 +93,7 @@ class CalibrationReportNotFound(Exception):
 
 class DownloadOptionsError(Exception):
     """Custom exception for errors during download options processing."""
+
+
+class DownloadError(Exception):
+    """Error raised when some scenes could not be downloaded."""

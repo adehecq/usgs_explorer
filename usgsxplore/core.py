@@ -16,7 +16,7 @@ from usgsxplore.api import API
 from usgsxplore.browse import download_browse_images
 from usgsxplore.errors import FilterFieldError, FilterValueError, USGSInvalidDataset
 from usgsxplore.filter import SceneFilter
-from usgsxplore.scene_downloader import SceneDownloader
+from usgsxplore.scene_downloader import download_scenes as _download_scenes
 
 __all__ = [
     "download_browse_images",
@@ -194,18 +194,18 @@ def download_scenes(
         Whether to extract downloaded archives (.tar.gz, .gz) in place.
     """
     with API(username, token) as api:
-        _, entity_ids = utils.read_textfile(textfile)
-        with SceneDownloader(api) as dl:
-            dl.download(
-                dataset,
-                entity_ids,
-                output_dir=output_dir,
-                product_number=product_number,
-                overwrite=overwrite,
-                max_workers=max_workers,
-                show_progress=show_progress,
-                extract=extract,
-            )
+        header_dataset, entity_ids = utils.read_textfile(textfile)
+        _download_scenes(
+            api,
+            dataset or header_dataset,
+            entity_ids,
+            output_dir=output_dir,
+            product_number=product_number,
+            overwrite=overwrite,
+            max_workers=max_workers,
+            show_progress=show_progress,
+            extract=extract,
+        )
 
 
 def list_datasets(username: str | None = None, token: str | None = None, show_all: bool = False) -> list[str]:
